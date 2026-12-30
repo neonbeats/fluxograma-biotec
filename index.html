@@ -1,0 +1,90 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Biotec • Minha graduação</title><style> *{box-sizing:border-box}body{margin:0;background:#10131a;color:#e8edf5;font:15px system-ui}header,main{max-width:1500px;margin:auto;padding:24px}header{border-bottom:1px solid #303747}h1{font-size:32px;margin:8px 0}h2{font-size:20px}small,.muted{color:#a3aec0}button,select,input,textarea{font:inherit;background:#222938;color:#e8edf5;border:1px solid #414b60;border-radius:8px;padding:9px}button{cursor:pointer}button:hover{border-color:#79e0bd}nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.active{background:#225a4e}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.panel,.stat{background:#191f2b;border:1px solid #303747;border-radius:14px;padding:18px}.stat b{display:block;font-size:27px;margin:8px 0}.bar{height:10px;background:#303747;border-radius:20px;overflow:hidden;margin:14px 0}.bar i{display:block;background:#62d6ae;height:100%}.board{display:grid;grid-template-columns:repeat(8,minmax(185px,1fr));gap:10px;overflow:auto;padding-bottom:16px}.subject{display:block;text-align:left;width:100%;margin:8px 0;min-height:100px;border-left:5px solid var(--c);background:#1b2230}.subject strong{display:block;margin:7px 0}.subject:hover{background:#2b3547}.legend{display:flex;gap:15px;flex-wrap:wrap;margin:15px 0}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.line{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #303747}.line strong{flex:1;min-width:180px}dialog{background:#191f2b;color:#e8edf5;border:1px solid #414b60;border-radius:16px;width:min(550px,95vw)}dialog::backdrop{background:#000b}label{display:block;margin:12px 0}label input,label select,label textarea{display:block;width:100%;margin-top:5px}textarea{min-height:90px}a{color:#79e0bd}.hidden{display:none} @media print{body{background:white;color:black}nav,button:not(.subject),.controls{display:none}.board{grid-template-columns:repeat(4,1fr);overflow:visible}.subject,.panel,.stat{background:white;color:black;break-inside:avoid}small,.muted{color:#444}}</style><header><small>UFSJ / BIOTECNOLOGIA / BIT2023</small><h1>Minha graduação</h1><div class="muted">Histórico-base: 25/11/2026 · planejamento atualizado para formatura em 2029.1</div></header><main><div id="stats" class="stats"></div><div class="bar"><i id="progress"></i></div><nav id="nav"></nav><section id="content"></section><p class="muted">Dados salvos neste navegador. Períodos e requisitos são uma referência do planejamento pessoal. Ofertas de 2027/1 e equivalências dependem de confirmação no SIGAA. <a href="https://ufsj.edu.br/portal2-repositorio/File/cobit/Res_006_CONEP_2023_ppc%20biotecnologia_FINAL.pdf">PPC oficial</a></p><div class="controls"><button onclick="backup()">Exportar backup</button> <button onclick="document.querySelector('#import').click()">Importar backup</button> <input hidden type="file" id="import" accept=".json" onchange="restore(event)"> <button onclick="window.print()">Imprimir / salvar PDF</button></div></main><dialog id="modal"></dialog><script>
+const raw=`24|1|Introdução à Biotecnologia|30
+25|1|Química Geral|60
+26|1|Estrutura e Função Celular|60
+27|1|Base Genética|60
+28|1|Estrutura e Funcionamento de Ecossistemas|60
+29|1|Lab. Ecossistemas|15
+30|2|Matemática I|60
+31|2|Química Orgânica|60|25
+32|2|Biossegurança, Bioética e Cidadania|60
+33|2|Bioquímica Geral|75|26
+34|2|Lab. Bioquímica|15|26
+35|2|Conservação da Biodiversidade|60|28
+36|3|Matemática II|60|30
+37|3|Microbiologia Geral|45|26
+38|3|Lab. Microbiologia|15
+39|3|Morfologia e Fisiologia Vegetal|60|33
+40|3|Lab. Morfologia Vegetal|15|33
+41|3|Morfologia Humana|60|26
+42|4|Química Analítica|45|25
+43|4|Bioestatística e Delineamento Experimental|60
+44|4|Lab. Bioestatística|15
+45|4|Programação|60
+46|4|Fisiologia Humana|75|33,41
+47|4|Fundamentos da Engenharia Genética|60|33,27
+48|5|Física para Biotecnologia|60|36
+49|5|Química de Produtos Naturais|45|31
+50|5|Instrumentação para Pesquisa|45|43
+51|5|Bioinformática|60|45,47
+52|5|Patologia Geral|60|46
+53|5|Técnicas de Biologia Molecular|30|47
+54|5|Lab. Biologia Molecular|30|47
+55|6|Biofísica|60|48,46
+56|6|Química Experimental|30|42,49
+57|6|Bioquímica e Fisiologia de Microrganismos|60|33,37
+58|6|Biotecnologia Vegetal|60|39,53
+59|6|Princípios de Farmacologia|60|33,46
+60|6|Produção Sustentável Agrícola e Animal|60|28
+86|6|TCC I|30
+61|7|Biomateriais e Nanobiotecnologia|60|48,31
+62|7|Imunologia Básica|60|52
+63|7|Biotecnologia de Microrganismos|45|57,53
+64|7|Lab. Biotecnologia de Microrganismos|15|57,53
+87|7|TCC II|60|86
+65|8|Biotecnologia Animal|60|46,53
+66|8|Bioprocessos Industriais|60|63
+88|8|TCC III|60|87`;
+
+const ds=raw.split('\n').map(r=>{let [id,p,n,h,pre='']=r.split('|');return{id:+id,p:+p,n,h:+h,pre:pre?pre.split(',').map(Number):[]}});
+const colors={'Aprovada':'#62d6ae','Cursando':'#60a5fa','Reprovada':'#f87171','Trancada':'#fb923c','Pendente':'#8492a6'};
+const plan=[26,31,41,37,38,42,28,33,34];
+
+const defaults = {
+  26: {course:'Biologia', waiver:'Não necessária', equiv:'A verificar', notes:'Biologia Celular (Noite): Seg 19:00-20:50 e Qua 21:00-22:50 | Lab: Seg 21:00-22:50 (alternado/tarde).'},
+  31: {course:'Biologia', waiver:'Não necessária', equiv:'A verificar', notes:'Química Orgânica p/ Ciências Biológicas (Noite): Ter 19:00-20:50.'},
+  41: {course:'Biologia', waiver:'Solicitada', equiv:'A verificar', notes:'Anatomia Humana (Noite): Qua 19:00-20:50 e Sex 19:00-20:50. Quebra de Estrutura e Função Celular (BIT0026).'},
+  37: {course:'Biologia', waiver:'Solicitada', equiv:'A verificar', notes:'Microbiologia (Noite): Qui 19:00-20:50. Quebra de Estrutura e Função Celular (BIT0026).'},
+  38: {course:'Biologia', waiver:'Não necessária', equiv:'A verificar', notes:'Lab. Microbiologia (Noite): Qui 21:00-22:50 (alternado/tarde).'},
+  42: {course:'Química', waiver:'Não necessária', equiv:'A verificar', notes:'Análise Química Qualitativa (Noite): Ter 21:00-22:50.'},
+  33: {course:'Biotecnologia', waiver:'Solicitada', equiv:'Não necessária', notes:'Diurno na Biotec (com quebra de BIT0026) — se não abrir/chocar, fazer em 2027.2 (Bio Ter/Qua 21h ou Zootecnia Seg/Qui 10h).'},
+  34: {course:'Biotecnologia', waiver:'Solicitada', equiv:'Não necessária', notes:'Lab. Bioquímica — acompanhar Bioquímica Geral (com quebra de BIT0026).'},
+  28: {course:'Biotecnologia', waiver:'Não necessária', equiv:'Não necessária', notes:'Diurno na Biotec — alternativa: Ecologia Geral em 2027.2.'},
+  36: {course:'Biotecnologia', waiver:'Não necessária', equiv:'Não necessária', notes:'Empurrada para 2027.2 para desafogar 2027.1 (desbloqueia Física p/ Biotecnologia).'},
+  48: {course:'Biotecnologia', waiver:'Não necessária', equiv:'Não necessária', notes:'Empurrada para 2028.1 (desbloqueia Biofísica e Biomateriais).'},
+  55: {course:'Biotecnologia', waiver:'Não necessária', equiv:'Não necessária', notes:'Empurrada para 2028.2 ou 2029.1.'},
+  61: {course:'Biotecnologia', waiver:'Não necessária', equiv:'Não necessária', notes:'Empurrada para 2028.2 ou 2029.1.'}
+};
+
+const initial={items:Object.fromEntries(ds.map(d=>[d.id,{
+  status:[24,25,27,29,32,45].includes(d.id)?'Aprovada':[30,42,43,44].includes(d.id)?'Cursando':[26,28,41].includes(d.id)?'Reprovada':d.id===31?'Trancada':'Pendente',
+  plan:plan.includes(d.id),
+  course:defaults[d.id]?.course||'Biotecnologia',
+  waiver:defaults[d.id]?.waiver||'A verificar',
+  equiv:defaults[d.id]?.equiv||'A verificar',
+  notes:defaults[d.id]?.notes||''
+}])),hours:[186,0,0],enade:false};
+
+let state;try{state=JSON.parse(localStorage.getItem('biotec-v2'))||initial}catch{state=initial}
+let tab='Fluxograma',filter='';
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem('biotec-v2',JSON.stringify(state));render()}
+function blocked(d){return d.pre.filter(i=>state.items[i].status!=='Aprovada')}
+function render(){let ob=ds.filter(d=>state.items[d.id].status==='Aprovada').reduce((a,d)=>a+d.h,0),total=ob+state.hours.reduce((a,b)=>a+b,0);$('stats').innerHTML=[['Progresso',(total/3005*100).toFixed(1)+'%'],['Concluídas',total+' h'],['Restantes',Math.max(0,3005-total)+' h'],['Obrigatórias',ob+' / 2295 h']].map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');$('progress').style.width=Math.min(100,total/3005*100)+'%';$('nav').innerHTML=['Fluxograma','Plano 2027/1','Horas e ENADE'].map(t=>`<button class="${tab===t?'active':''}" onclick="tab='${t}';render()">${t}</button>`).join('');let c=$('content');if(tab==='Fluxograma'){c.innerHTML=`<div class="legend">${Object.entries(colors).map(([s,c])=>`<span><i class="dot" style="background:${c}"></i>${s}</span>`).join('')}<span>★ Planejada · ⚠ requisito pendente</span></div><div class="controls"><input placeholder="Buscar disciplina" value="${esc(filter)}" oninput="filter=this.value;drawBoard()"></div><div id="board" class="board"></div>`;drawBoard()}else if(tab==='Plano 2027/1'){let list=ds.filter(d=>state.items[d.id].plan);c.innerHTML=`<div class="panel"><h2>${list.length} componentes · ${list.reduce((a,d)=>a+d.h,0)} h pretendidas</h2><p class="muted">Grade noturna (Biologia + Química) sem choques + diurno na Biotec. Clique para editar curso, equivalência e quebra.</p>${list.map(d=>{let s=state.items[d.id];return `<div class="line"><strong>${esc(d.n)}<br><small>${esc(s.course)} · ${d.h} h · ${blocked(d).length?'Requisito pendente':'Sem bloqueio listado'}</small></strong><small>Quebra: ${esc(s.waiver)}<br>Equivalência: ${esc(s.equiv)}</small><button onclick="edit(${d.id})">Editar</button></div>`}).join('')}<p>Adicione ou retire disciplinas pelo fluxograma.</p></div>`}else{c.innerHTML=`<div class="panel"><h2>Integralização</h2>${['Optativas','Complementares','Extensão'].map((n,i)=>`<label>${n} — meta ${[240,150,320][i]} h<input type="number" min="0" max="${[240,150,320][i]}" value="${state.hours[i]}" onchange="state.hours[${i}]=Math.max(0,Math.min(${[240,150,320][i]},Number(this.value)||0));save()"></label>`).join('')}<label><input style="width:auto;display:inline" type="checkbox" ${state.enade?'checked':''} onchange="state.enade=this.checked;save()"> ENADE regularizado</label></div>`}}
+function drawBoard(){$('board').innerHTML=Array.from({length:8},(_,i)=>`<div><h2>${i+1}º período</h2>${ds.filter(d=>d.p===i+1&&d.n.toLowerCase().includes(filter.toLowerCase())).map(d=>{let s=state.items[d.id];return `<button class="subject" style="--c:${colors[s.status]}" onclick="edit(${d.id})"><small>BIT00${d.id} · ${d.h} h</small><strong>${esc(d.n)}</strong><small>${s.status} ${s.plan?' ★':''} ${blocked(d).length?' ⚠':''}</small></button>`}).join('')}</div>`).join('')}
+function edit(id){let d=ds.find(x=>x.id===id),s=state.items[id];$('modal').innerHTML=`<h2>${esc(d.n)}</h2><small>${d.h} h · ${d.p}º período</small><p>Pré-requisitos preliminares: ${d.pre.map(i=>esc(ds.find(x=>x.id===i).n)).join(', ')||'Nenhum listado'}</p><p>Desbloqueia: ${ds.filter(x=>x.pre.includes(id)).map(x=>esc(x.n)).join(', ')||'Nenhum listado'}</p><label>Status<select id="status">${Object.keys(colors).map(x=>`<option ${x===s.status?'selected':''}>${x}</option>`).join('')}</select></label><label><input type="checkbox" id="planned" style="display:inline;width:auto" ${s.plan?'checked':''}> Planejar para 2027/1</label><label>Curso pretendido<select id="course">${['Biotecnologia','Biologia','Zootecnia','Química','Outro'].map(x=>`<option ${x===s.course?'selected':''}>${x}</option>`).join('')}</select></label>${[['waiver','Quebra de requisito'],['equiv','Equivalência']].map(([k,n])=>`<label>${n}<select id="${k}">${['A verificar','Não necessária','Solicitada','Deferida','Indeferida'].map(x=>`<option ${s[k]===x?'selected':''}>${x}</option>`).join('')}</select></label>`).join('')}<label>Notas / horários / correquisitos<textarea id="notes">${esc(s.notes)}</textarea></label><button onclick="commit(${id})">Salvar</button> <button onclick="$('modal').close()">Cancelar</button>`;$('modal').showModal()}
+function commit(id){state.items[id]={status:$('status').value,plan:$('planned').checked,course:$('course').value,waiver:$('waiver').value,equiv:$('equiv').value,notes:$('notes').value};$('modal').close();save()}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='biotec-backup.json';a.click();URL.revokeObjectURL(a.href)}
+async function restore(e){try{let x=JSON.parse(await e.target.files[0].text());if(!ds.every(d=>x.items?.[d.id]&&colors[x.items[d.id].status])||!Array.isArray(x.hours)||x.hours.length!==3||!x.hours.every(Number.isFinite))throw Error();state=x;save()}catch{alert('Backup inválido.')}}
+render();
+</script></html>
