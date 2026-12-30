@@ -419,10 +419,10 @@ function render(){
     .map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
   $('progress').style.width=Math.min(100,total/3005*100)+'%';
   $('nav').innerHTML=['Fluxograma','Plano 2027/1','Horas e ENADE']
-    .map(t=>`<button class="${tab===t?'active':''}" onclick="tab='${t}';render()">${t}</button>`).join('');
+    .map(t=>`<button class="${tab===t?'active':''}" onclick="setTab('${t}')">${t}</button>`).join('');
   let c=$('content');
   if(tab==='Fluxograma'){
-    c.innerHTML=`<div class="legend">${Object.entries(colors).map(([s,c])=>`<span><i class="dot" style="background:${c}"></i>${s}</span>`).join('')}<span>★ Planejada · ⚠ requisito pendente</span></div><div class="controls"><input type="search" placeholder="Buscar disciplina" value="${esc(filter)}" oninput="filter=this.value;drawBoard()"></div><div id="board" class="board"></div>`;
+    c.innerHTML=`<div class="legend">${Object.entries(colors).map(([s,c])=>`<span><i class="dot" style="background:${c}"></i>${s}</span>`).join('')}<span>★ Planejada · ⚠ requisito pendente</span></div><div class="controls"><input type="search" placeholder="Buscar disciplina" value="${esc(filter)}" oninput="setFilter(this.value)"></div><div id="board" class="board"></div>`;
     drawBoard();
   }else if(tab==='Plano 2027/1'){
     let list=ds.filter(d=>state.items[d.id].plan);
@@ -480,7 +480,9 @@ async function restore(e){
   }catch{alert('Backup inválido.')}
 }
 
-Object.assign(window, { render, drawBoard, edit, commit, backup, restore, save, toggleTheme, togglePeriod, set tab(v){tab=v}, get tab(){return tab}, set filter(v){filter=v}, get filter(){return filter}, get state(){return state} });
+function setTab(t){ tab = t; render(); }
+function setFilter(v){ filter = v; drawBoard(); }
+Object.assign(window, { render, drawBoard, edit, commit, backup, restore, save, toggleTheme, togglePeriod, setTab, setFilter });
 render();
 </script>
 </body>
